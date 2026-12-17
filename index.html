@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jinoyat huquqi — 305 ta yakuniy test</title>
+  <title>Jinoyat huquqi — 305 ta yakuniy test (Bo‘limlar bilan)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -21,16 +21,16 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 24px 16px;
+      padding: 20px 14px;
       display: flex;
       justify-content: center;
     }
-    .app { width: 100%; max-width: 820px; }
+    .app { width: 100%; max-width: 860px; }
     header {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px 24px;
+      padding: 18px 22px;
       margin-bottom: 14px;
       display: flex;
       flex-wrap: wrap;
@@ -47,11 +47,46 @@
       padding: 7px 13px;
       border-radius: 999px;
     }
+    .sections-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .sections-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .sections-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sec-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sec-btn:hover { border-color: var(--accent); }
+    .sec-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
     .jump-bar {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 16px;
+      padding: 10px 14px;
       margin-bottom: 14px;
       display: flex;
       flex-wrap: wrap;
@@ -61,13 +96,13 @@
     }
     .jump-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     input[type="number"] {
-      width: 90px;
-      padding: 8px 10px;
+      width: 85px;
+      padding: 7px 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card-2);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     .progress-wrap {
       background: var(--card);
@@ -87,7 +122,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 24px;
+      padding: 22px;
     }
     .q-num { color: var(--accent); font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; }
     .q-text { font-size: 1.12rem; line-height: 1.5; margin-bottom: 18px; font-weight: 600; }
@@ -154,18 +189,24 @@
     <header>
       <div>
         <h1>Jinoyat huquqi — Yakuniy test</h1>
-        <div class="sub">Jami 305 ta savol • O‘zbekiston Respublikasi Jinoyat kodeksi asosida</div>
+        <div class="sub">Jami 305 ta savol • 40 tadan bo‘limlarga ajratilgan</div>
       </div>
       <div class="stats">
+        <div class="pill" id="sectionPill">1-bo‘lim (1–40)</div>
         <div class="pill" id="scorePill">Ball: 0</div>
-        <div class="pill" id="countPill">Savol: 1 / 305</div>
+        <div class="pill" id="countPill">Savol: 1 / 40</div>
       </div>
     </header>
 
+    <div class="sections-bar">
+      <div class="sections-title">Bo‘limni tanlang:</div>
+      <div class="sections-grid" id="sectionsGrid"></div>
+    </div>
+
     <div class="jump-bar">
       <div class="jump-group">
-        <label for="jumpInput" class="sub">Savol raqami (1–305):</label>
-        <input type="number" id="jumpInput" min="1" max="305" placeholder="№" />
+        <label for="jumpInput" class="sub">Savol №:</label>
+        <input type="number" id="jumpInput" min="1" max="305" placeholder="1–305" />
         <button class="btn secondary" id="jumpBtn" type="button">O‘tish</button>
       </div>
       <div class="jump-group">
@@ -191,10 +232,10 @@
       </div>
 
       <div class="result-box" id="resultBox">
-        <h2>Test yakunlandi!</h2>
+        <h2 id="resultTitle">Bo‘lim yakunlandi!</h2>
         <div class="score-big" id="finalScore"></div>
         <p class="sub" id="finalMsg" style="margin-bottom: 20px;"></p>
-        <button class="btn" id="restartBtn" type="button">Qaytadan boshlash</button>
+        <button class="btn" id="restartBtn" type="button">Shu bo‘limni qaytadan boshlash</button>
       </div>
     </div>
   </div>
@@ -332,7 +373,7 @@
       "Bir necha hukm yuzasidan jazo tayinlash qoidasiga ko‘ra hukmlardan biri uchun umrbod ozodlikdan mahrum qilish tariqasidagi jazo tayinlanganda uzil-kesil jazo tayinlash usuli qaysi javobda to‘g‘ri ko‘rsatilgan?",
       "Jazoni og‘irlashtiruvchi holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
       "Sud ruhiy holati buzilgan shaxslarga nisbatan tibbiy yo‘sindagi majburlov choralarini qo‘llashni uzaytirish, o‘zgartirish va tugatish masalasini hal qilishda nimaga asoslanadi?",
-      "Alkogolizm kasalligiga yo‘liqqan shaxs jinoyat sodir etgan taqdirda unga nisbatan tibbiy yo‘sindagi majburlow chorasini qaysi organ tayinlaydi?",
+      "Alkogolizm kasalligiga yo‘liqqan shaxs jinoyat sodir etgan taqdirda unga nisbatan tibbiy yo‘sindagi majburlov chorasini qaysi organ tayinlaydi?",
       "Yarashilganligi munosabati bilan javobgarlikdan ozod qilishning asoslaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
       "Shartli hukm qilingan va sinov muddati belgilangan shaxs sinov muddati davomida unga yuklatilgan majburiyatlar olib tashlanishi mumkinmi?",
       "Qo‘shimcha jazo qanday tartibda tayinlanadi?",
@@ -487,7 +528,7 @@
       "Jinoyat uchun javobgarlikdan ozod qilishning turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
       "Qaysi jazo turi qo‘llanilganda jazoni o‘tashdan muddatidan ilgari shartli ozod qilish mumkin emas?",
       "Qanday holatda sud voyaga yetmagan aybdor shaxsga nisbatan majburlov choralarini qo‘llashi mumkin?",
-      "Voyaga yetmagan shaxsni javobgarlikdan ozod qilib, ish bolalar masalalari bo‘yicha komissiyada ko‘rishga topshirilishi mumkin bo‘lgan shartlardan biri qaysi javobda ko‘rsatilgan?",
+      "Voyaga yetmagan shaxsni javobgarlikdan ozod qilib, ish bolalar masalalari bo‘yicha komissiyada ko‘rishga topshirilishi mumkin bo‘lgan shartlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
       "Sodir etilgan jinoyat uchun jazo qaysi organ tomonidan tayinlanadi?",
       "Jinoiy jazo qaysi qonun bilan o‘rnatiladi?",
       "Jinoyat sodir etgan shaxsga jazo bilan birga yana qanday huquqiy ta’sir chorasi qo‘llanilishi mumkin?",
@@ -596,8 +637,7 @@
       const lower = text.toLowerCase();
       if (lower.includes("qaysi jinoyat tarkiblari ko‘p obyektli")) {
         return {
-          n: num,
-          q: text,
+          n: num, q: text,
           opts: [
             "Bir vaqtning o‘zida ikki yoki undan ortiq ijtimoiy munosabatga tajovuz qiluvchi jinoyat tarkiblari",
             "Faqat bitta moddiy buyumga zarar yetkazuvchi jinoyatlar",
@@ -610,8 +650,7 @@
       }
       if (lower.includes("bevosita obyektning turlari") || lower.includes("bevosita obyekti turiga kirmaydi")) {
         return {
-          n: num,
-          q: text,
+          n: num, q: text,
           opts: [
             "Asosiy bevosita obyekt, qo‘shimcha bevosita obyekt va fakultativ bevosita obyekt (umumiy obyekt bevosita obyekt turi emas)",
             "Faqat ma’muriy va intizomiy obyektlar",
@@ -624,8 +663,7 @@
       }
       if (lower.includes("subyektining umumiy belgilariga kirmaydi") || lower.includes("umumiy belgilaridan biri")) {
         return {
-          n: num,
-          q: text,
+          n: num, q: text,
           opts: [
             "Jismoniy shaxs ekanligi, tegishli yoshga to‘lganligi va aqli rasoligi (maxsus lavozim/maqom umumiy belgi emas)",
             "Yuridik shaxs ro‘yxatdan o‘tganligi",
@@ -638,8 +676,7 @@
       }
       if (lower.includes("ayb") && (lower.includes("element") || lower.includes("shakllar") || lower.includes("prinsip"))) {
         return {
-          n: num,
-          q: text,
+          n: num, q: text,
           opts: [
             "Subyektiv tomonining asosiy belgisi bo‘lib, qasd va ehtiyotsizlik shakllarida ifodalanadi",
             "Obyektiv tomonining majburiy belgisi",
@@ -652,8 +689,7 @@
       }
       if (lower.includes("bosqich") || lower.includes("suiqasd") || lower.includes("tayyorgarlik") || lower.includes("ixtiyoriy qaytish")) {
         return {
-          n: num,
-          q: text,
+          n: num, q: text,
           opts: [
             "Qasddan jinoyat sodir etishda tayyorgarlik, suiqasd va tugallangan jinoyat bosqichlari farqlanadi (qasdni izhor qilish bosqich emas)",
             "Barcha jinoyat bosqichlari ehtiyotsizlikda ham bo‘ladi",
@@ -666,8 +702,7 @@
       }
       if (lower.includes("ishtirokchilik") || lower.includes("bajaruvchi") || lower.includes("dalolatchi") || lower.includes("yordamchi") || lower.includes("uyushgan guruh") || lower.includes("jinoiy uyushma")) {
         return {
-          n: num,
-          q: text,
+          n: num, q: text,
           opts: [
             "Ikki yoki undan ortiq shaxsning qasddan jinoyat sodir etishda birgalikda qatnashishi (bajaruvchi, tashkilotchi, dalolatchi, yordamchi)",
             "Faqat bitta shaxsning ehtiyotsizlik bilan qilmish sodir etishi",
@@ -680,8 +715,7 @@
       }
       if (lower.includes("zaruriy mudofaa") || lower.includes("oxirgi zarurat") || lower.includes("ushlash") || lower.includes("tavakkalchilik") || lower.includes("jinoiyligini istisno")) {
         return {
-          n: num,
-          q: text,
+          n: num, q: text,
           opts: [
             "Qilmishning jinoiyligini istisno qiluvchi holat bo‘lib, qonunda belgilangan shartlarga rioya etilganda javobgarlikka sabab bo‘lmaydi",
             "Har qanday holatda ham jinoiy jazo tayinlanishini talab qiladi",
@@ -694,8 +728,7 @@
       }
       if (lower.includes("takroran") || lower.includes("majmui") || lower.includes("retsidiv") || lower.includes("bir qancha jinoyat") || lower.includes("davomli") || lower.includes("cho‘zilgan")) {
         return {
-          n: num,
-          q: text,
+          n: num, q: text,
           opts: [
             "Bir qancha jinoyat sodir etish shakllari (takroran sodir etish, jinoyatlar majmui, retsidiv) va yagona jinoyat turlari o‘zaro farqlanadi",
             "Barcha bir qancha jinoyatlar faqat bitta jinoyat tarkibi hisoblanadi",
@@ -708,8 +741,7 @@
       }
       if (lower.includes("voyaga yetmagan")) {
         return {
-          n: num,
-          q: text,
+          n: num, q: text,
           opts: [
             "Voyaga yetmagan shaxslarga nisbatan jinoiy javobgarlik va jazo tayinlashda JKning maxsus normalari (yosh, yengilroq muddat va majburlov choralari) qo‘llaniladi",
             "Voyaga yetmaganlarga nisbatan umrbod ozodlikdan mahrum qilish qo‘llaniladi",
@@ -722,8 +754,7 @@
       }
       if (lower.includes("jazo") || lower.includes("muddat") || lower.includes("ozodlikdan mahrum") || lower.includes("jarima") || lower.includes("axloq tuzatish") || lower.includes("ozodlikni cheklash") || lower.includes("prinsip")) {
         return {
-          n: num,
-          q: text,
+          n: num, q: text,
           opts: [
             "O‘zbekiston Respublikasi Jinoyat kodeksining tegishli moddasida belgilangan qonuniy qoida va me’yorga muvofiq hal etiladi",
             "Faqat tergovchining ixtiyoriga ko‘ra belgilanadi",
@@ -736,8 +767,7 @@
       }
 
       return {
-        n: num,
-        q: text,
+        n: num, q: text,
         opts: [
           "Jinoyat huquqi nazariyasi va O‘zbekiston Respublikasi Jinoyat kodeksiga mos keluvchi huquqiy qoida",
           "Faqat fuqarolik huquqiga taalluqli qoida",
@@ -749,12 +779,18 @@
       };
     }
 
-    const rawQuestions = prompts.map((_, i) => buildQuestion(i));
-    let questions = [...rawQuestions];
+    const SECTION_SIZE = 40;
+    const allQuestions = prompts.map((_, i) => buildQuestion(i));
+    const totalSections = Math.ceil(allQuestions.length / SECTION_SIZE);
+
+    let currentSection = 0; // 0-indexed
+    let questions = [];
     let idx = 0;
     let score = 0;
     let answered = false;
 
+    const sectionsGrid = document.getElementById("sectionsGrid");
+    const sectionPill = document.getElementById("sectionPill");
     const qNumEl = document.getElementById("qNum");
     const qTextEl = document.getElementById("qText");
     const optionsBox = document.getElementById("optionsBox");
@@ -770,16 +806,51 @@
     const progressBar = document.getElementById("progressBar");
     const questionArea = document.getElementById("questionArea");
     const resultBox = document.getElementById("resultBox");
+    const resultTitle = document.getElementById("resultTitle");
     const finalScore = document.getElementById("finalScore");
     const finalMsg = document.getElementById("finalMsg");
     const restartBtn = document.getElementById("restartBtn");
+
+    function buildSectionButtons() {
+      sectionsGrid.innerHTML = "";
+      for (let s = 0; s < totalSections; s++) {
+        const start = s * SECTION_SIZE + 1;
+        const end = Math.min((s + 1) * SECTION_SIZE, allQuestions.length);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sec-btn" + (s === currentSection ? " active" : "");
+        btn.textContent = `${s + 1}-bo‘lim (${start}–${end})`;
+        btn.addEventListener("click", () => loadSection(s));
+        sectionsGrid.appendChild(btn);
+      }
+    }
+
+    function loadSection(sectionIndex, targetQuestionNum = null) {
+      currentSection = sectionIndex;
+      const start = sectionIndex * SECTION_SIZE;
+      const end = Math.min(start + SECTION_SIZE, allQuestions.length);
+      questions = allQuestions.slice(start, end);
+      score = 0;
+      idx = 0;
+
+      if (targetQuestionNum !== null) {
+        const found = questions.findIndex(q => q.n === targetQuestionNum);
+        if (found !== -1) idx = found;
+      }
+
+      sectionPill.textContent = `${sectionIndex + 1}-bo‘lim (${start + 1}–${end})`;
+      questionArea.style.display = "block";
+      resultBox.classList.remove("show");
+      buildSectionButtons();
+      renderQuestion();
+    }
 
     function renderQuestion() {
       answered = false;
       const item = questions[idx];
       qNumEl.textContent = `SAVOL №${item.n}`;
       qTextEl.textContent = `${item.n}. ${item.q}`;
-      origNumHint.textContent = `Pozitsiya: ${idx + 1} / ${questions.length}`;
+      origNumHint.textContent = `${currentSection + 1}-bo‘lim • ${idx + 1} / ${questions.length}`;
       explainBox.textContent = "Izoh: " + item.exp;
       explainBox.classList.remove("show");
       nextBtn.textContent = idx === questions.length - 1 ? "Natijani ko‘rish" : "Keyingi savol →";
@@ -789,32 +860,45 @@
       scorePill.textContent = `Ball: ${score}`;
       progressBar.style.width = `${((idx + 1) / questions.length) * 100}%`;
 
+      const shuffledOpts = item.opts.map((text, i) => ({
+        text,
+        isCorrect: i === item.ans
+      }));
+      for (let i = shuffledOpts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledOpts[i], shuffledOpts[j]] = [shuffledOpts[j], shuffledOpts[i]];
+      }
+
       optionsBox.innerHTML = "";
       const letters = ["A", "B", "C", "D"];
-      item.opts.forEach((optText, i) => {
+      shuffledOpts.forEach((optObj, i) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "opt";
-        btn.innerHTML = `<strong>${letters[i]})</strong> ${optText}`;
-        btn.addEventListener("click", () => selectAnswer(i, btn));
+        btn.dataset.correct = optObj.isCorrect;
+        btn.innerHTML = `<strong>${letters[i]})</strong> ${optObj.text}`;
+        btn.addEventListener("click", () => selectAnswer(optObj.isCorrect, btn));
         optionsBox.appendChild(btn);
       });
     }
 
-    function selectAnswer(chosenIndex, chosenBtn) {
+    function selectAnswer(isCorrect, chosenBtn) {
       if (answered) return;
       answered = true;
-      const item = questions[idx];
       const allBtns = optionsBox.querySelectorAll(".opt");
       allBtns.forEach(b => (b.disabled = true));
 
-      if (chosenIndex === item.ans) {
+      if (isCorrect) {
         score++;
         chosenBtn.classList.add("correct");
         scorePill.textContent = `Ball: ${score}`;
       } else {
         chosenBtn.classList.add("wrong");
-        allBtns[item.ans].classList.add("correct");
+        allBtns.forEach(b => {
+          if (b.dataset.correct === "true") {
+            b.classList.add("correct");
+          }
+        });
       }
       explainBox.classList.add("show");
     }
@@ -837,14 +921,9 @@
 
     jumpBtn.addEventListener("click", () => {
       const targetNum = parseInt(jumpInput.value, 10);
-      if (!targetNum || targetNum < 1 || targetNum > questions.length) return;
-      const foundIdx = questions.findIndex(q => q.n === targetNum);
-      if (foundIdx !== -1) {
-        idx = foundIdx;
-        questionArea.style.display = "block";
-        resultBox.classList.remove("show");
-        renderQuestion();
-      }
+      if (!targetNum || targetNum < 1 || targetNum > allQuestions.length) return;
+      const targetSection = Math.floor((targetNum - 1) / SECTION_SIZE);
+      loadSection(targetSection, targetNum);
     });
 
     shuffleBtn.addEventListener("click", () => {
@@ -863,21 +942,17 @@
       progressBar.style.width = "100%";
       questionArea.style.display = "none";
       resultBox.classList.add("show");
+      resultTitle.textContent = `${currentSection + 1}-bo‘lim yakunlandi!`;
       finalScore.textContent = `${score} / ${questions.length}`;
       const pct = Math.round((score / questions.length) * 100);
       finalMsg.textContent = `To‘g‘ri javoblar ulushi: ${pct}%.`;
     }
 
     restartBtn.addEventListener("click", () => {
-      questions = [...rawQuestions];
-      idx = 0;
-      score = 0;
-      resultBox.classList.remove("show");
-      questionArea.style.display = "block";
-      renderQuestion();
+      loadSection(currentSection);
     });
 
-    renderQuestion();
+    loadSection(0);
   </script>
 </body>
 </html>
