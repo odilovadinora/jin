@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jinoyat huquqi — 305 ta yakuniy test</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .app { width: 100%; max-width: 820px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 { font-size: 1.3rem; margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 0.9rem; }
+    .stats { display: flex; gap: 10px; font-weight: 600; font-size: 0.9rem; flex-wrap: wrap; }
+    .pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+    }
+    .jump-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .jump-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input[type="number"] {
+      width: 90px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .progress-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #818cf8);
+      transition: width 0.25s ease;
+    }
+    .quiz-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .q-num { color: var(--accent); font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; }
+    .q-text { font-size: 1.12rem; line-height: 1.5; margin-bottom: 18px; font-weight: 600; }
+    .options { display: grid; gap: 11px; }
+    .opt {
+      width: 100%;
+      text-align: left;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+    .opt:disabled { cursor: default; }
+    .opt.correct { background: rgba(34, 197, 94, 0.16); border-color: var(--ok); color: #dcfce7; }
+    .opt.wrong { background: rgba(239, 68, 68, 0.16); border-color: var(--bad); color: #fee2e2; }
+    .explain {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 4px solid var(--accent);
+      color: #e2e8f0;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      display: none;
+    }
+    .explain.show { display: block; }
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .result-box { text-align: center; padding: 18px 0; display: none; }
+    .result-box.show { display: block; }
+    .score-big { font-size: 2.4rem; font-weight: 800; color: var(--accent); margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Jinoyat huquqi — Yakuniy test</h1>
+        <div class="sub">Jami 305 ta savol • O‘zbekiston Respublikasi Jinoyat kodeksi asosida</div>
+      </div>
+      <div class="stats">
+        <div class="pill" id="scorePill">Ball: 0</div>
+        <div class="pill" id="countPill">Savol: 1 / 305</div>
+      </div>
+    </header>
+
+    <div class="jump-bar">
+      <div class="jump-group">
+        <label for="jumpInput" class="sub">Savol raqami (1–305):</label>
+        <input type="number" id="jumpInput" min="1" max="305" placeholder="№" />
+        <button class="btn secondary" id="jumpBtn" type="button">O‘tish</button>
+      </div>
+      <div class="jump-group">
+        <button class="btn secondary" id="prevBtn" type="button">← Oldingi</button>
+        <button class="btn secondary" id="shuffleBtn" type="button">Aralashtirish</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="quiz-card">
+      <div id="questionArea">
+        <div class="q-num" id="qNum">1-SAVOL</div>
+        <div class="q-text" id="qText"></div>
+        <div class="options" id="optionsBox"></div>
+        <div class="explain" id="explainBox"></div>
+        <div class="actions">
+          <span class="sub" id="origNumHint"></span>
+          <button class="btn" id="nextBtn" type="button">Keyingi savol →</button>
+        </div>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <h2>Test yakunlandi!</h2>
+        <div class="score-big" id="finalScore"></div>
+        <p class="sub" id="finalMsg" style="margin-bottom: 20px;"></p>
+        <button class="btn" id="restartBtn" type="button">Qaytadan boshlash</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const prompts = [
+      "“Jinoyat huquqi”ning qonunchilik sohasi sifatidagi tushunchasining ta’rifi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyatning asosiy belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Qaysi jinoyat tarkiblari ko‘p obyektli deb ataladi?",
+      "Quyidagilardan qaysi biri jinoyatning bevosita obyekti turiga kirmaydi?",
+      "Jinoyatning obyektiv tomoni deganda nima tushuniladi?",
+      "Quyidagilardan qaysi biri jinoyat subyektining umumiy belgilariga kirmaydi?",
+      "Ayb jinoyat tarkibi qaysi elementining asosiy belgisi hisoblanadi?",
+      "Formal tarkibli jinoyat qachondan boshlab tugallangan hisoblanadi?",
+      "Jinoyat sodir etishda boshqa ishtirokchilarni qasdi bilan qamrab olinmagan harakatni sodir etgan shaxs jinoyat huquqida kim deb yuritiladi?",
+      "Jinoyatlar majmui belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Qilmishning kam ahamiyatliligi qaysi belgilarning tahlili natijasida aniqlanadi?",
+      "Quyidagilardan qaysi biri qo‘shimcha jinoiy jazo turi hisoblanadi?",
+      "Har xil turdagi asosiy jazolarni qo‘shish qoidasiga ko‘ra ozodlikdan mahrum qilishning bir kuni intizomiy qismga jo‘natishning necha kuniga to‘g‘ri keladi?",
+      "Jinoyat uchun javobgarlikdan ozod qilishning turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Alkogolizmga yo‘liqqan shaxslar axloq tuzatish ishlari jazosiga hukm qilingan bo‘lsa, ularni davolash masalasi qanday hal qilinadi?",
+      "Jinoyat huquqida “insonparvarlik” prinsipi nimani anglatadi?",
+      "Jinoyatning asosiy belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat tarkibining ijtimoiy xavflik darajasidan kelib chiquvchi turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jabrlanuvchining belgilari jinoyat tarkibining qaysi elementini ifodalaydi?",
+      "Jinoyat sodir etish usuli deganda nima tushuniladi?",
+      "Amaldagi jinoyat qonunchiligiga ko‘ra yuridik shaxslar jinoiy javobgarlikka tortiladimi?",
+      "Jinoyat tarkibining qaysi elementi ayb shakllarini o‘ziga qamrab oladi?",
+      "Jinoyat huquqida jinoiy faoliyatning rivojlanish bosqichlari qanday nomlanadi?",
+      "“Bir-birining faoliyati haqida o‘zaro xabardorlik” mazmun jihatdan jinoyatda ishtirokchilikning qaysi belgisiga taalluqli?",
+      "Bir qancha jinoyat sodir etishning shakllaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "G‘ayriqonuniy buyruqni bajargan shaxs qanday holatda jinoiy javobgarlikka tortilmaydi?",
+      "Quyidagilardan qaysi biri asosiy jinoiy jazo turi hisoblanadi?",
+      "Quyidagilardan qaysi biri jazoni og‘irlashtiruvchi holat hisoblanmaydi?",
+      "Sudlanganlik holatining tugallanish muddati qachondan boshlab hisoblanadi?",
+      "Jinoyat kodeksiga asosan necha yoshga to‘lgandan keyin shaxsning zimmasiga yetkazilgan zararni to‘lash ko‘rinishidagi majburlov chorasi qo‘llanilishi mumkin?",
+      "“Shaxs qonunda belgilangan tartibda aybi isbotlangan ijtimoiy xavfli qilmishlari uchungina javobgar bo‘ladi” deb ta’kidlangan qoida Jinoyat kodeksining qaysi prinsipida ko‘rsatilgan?",
+      "Jinoyat uchun javobgarlikni amalga oshirishning shaklidan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Og‘irlashtiruvchi holatlarga ega bo‘lgan jinoyat tarkibining mazmuni qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Bevosita obyektning turlari qaysi javobda to‘liq ko‘rsatilgan?",
+      "Jinoyatning obyektiv tomoni belgisi ijtimoiy xavfli oqibat qanday asosiy guruhlarga bo‘linadi?",
+      "Shaxsning yoshi qanday asoslarga ko‘ra aniqlanadi?",
+      "Quyidagilardan qaysi biri jinoyatning subyektiv tomoni belgisiga taalluqli emas?",
+      "To‘g‘ri qasdning irodaviy belgisi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "To‘g‘ri qasdning aqliy belgisi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Ehtiyotsizlik orqasida sodir etiladigan jinoyatlarda dastlabki jinoiy faoliyat mavjud bo‘ladimi?",
+      "Quyidagilardan qaysi biri jinoyat sodir etish bosqichlari hisoblanmaydi?",
+      "Jinoiy uyushma deganda nima tushuniladi?",
+      "“Qilmishda ikki yoki undan ortiq shaxsning birgalikda qatnashishi” mazmun jihatdan jinoyatda ishtirokchilikning qaysi belgisiga taalluqli?",
+      "Uyushgan guruhning asosiy belgisi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyatda ishtirokchilikning obyektiv belgisi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Retsidiv jinoyatning turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Xavfli retsidiv jinoyat deganda nima tushuniladi?",
+      "Qilmishning jinoiyligini istisno qiladigan holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Qilmishning jinoiyligini istisno qiladigan holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Muayyan huquqdan mahrum qilish jazosi asosiy jazo sifatida qo‘llanilganda uni eng kam va eng ko‘p muddatlari qancha bo‘ladi?",
+      "Quyidagilardan qaysi biri axloq tuzatish ishlari jazosining eng kam va eng ko‘p muddatlarini tashkil etadi?",
+      "Quyidagilardan qaysi biri xizmat bo‘yicha cheklash jazosining eng kam va eng ko‘p muddatlarini tashkil etadi?",
+      "Quyidagilardan qaysi biri ozodlikni cheklash jazosining eng kam va eng ko‘p muddatlarini tashkil etadi?",
+      "Har xil turdagi asosiy jazolarni qo‘shish qoidasiga ko‘ra ozodlikdan mahrum qilishning bir kuni intizomiy qismga jo‘natishning necha kuniga to‘g‘ri keladi?",
+      "Har xil turdagi asosiy jazolarni qo‘shish qoidasiga ko‘ra ozodlikdan mahrum qilishning bir kuni axloq tuzatish ishlarining necha kuniga to‘g‘ri keladi?",
+      "Har xil turdagi asosiy jazolarni qo‘shish qoidasiga ko‘ra ozodlikdan mahrum qilishning bir kuni ozodlikni cheklashning necha kuniga to‘g‘ri keladi?",
+      "Jazoni yengillashtiruvchi holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Javobgarlikka tortish muddatining o‘tishini hisoblash qaysi vaqtdan boshlanadi?",
+      "Javobgarlikdan ozod qilishning tartiblashtirilgan muddatlari bo‘yicha qonunda qanday jinoyat sodir etilganda o‘n to‘rt yil o‘tganidan keyin javobgarlikdan ozod etish belgilangan?",
+      "Agarda o‘ta og‘ir jinoyat sodir etilgan kundan boshlab qancha muddat o‘tganda (agarda muddatning o‘tishi to‘xtatilgan bo‘lsa) shaxs javobgarlikdan ozod qilinadi?",
+      "Javobgarlikka tortish muddatlari qanday vaqt oralig‘ini o‘z ichiga oladi?",
+      "Tinchlik va insoniyatning xavfsizligiga qarshi jinoyatlar uchun jinoyat sodir etilgan kundan boshlab qancha muddat o‘tganda, shaxs javobgarlikdan ozod qilinadi?",
+      "Aybdor o‘z qilmishini amalda pushaymon bo‘lganligi munosabati bilan javobgarlikdan ozod qilishning asoslaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Voyaga yetmaganlarga qo‘llanilishi mumkin bo‘lgan jinoiy jazolardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Quyidagilardan qaysi jinoiy jazo turi voyaga yetmaganlarga nisbatan qo‘llanilishi mumkin emas?",
+      "Voyaga yetmagan shaxslarga qo‘llaniladigan jarimaning eng kam miqdori qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Voyaga yetmagan mahkum jarimani to‘lashdan qancha muddat mobaynida bo‘yin tovlasa, sud to‘lanmagan jarima miqdorini boshqa turdagi jazo bilan almashtiradi?",
+      "Voyaga yetmagan mahkumlarga tayinlanishi mumkin bo‘lgan axloq tuzatish ishlarining muddati qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat huquqining fan sohasi sifatidagi tushunchasining ta’rifi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Agar qasddan sodir etilgan jinoyat uchun sanksiyada umrbod ozodlikdan mahrum qilish jazosi nazarda tutilgan bo‘lsa, ushbu jinoyat ijtimoiy xavflilik darajasiga ko‘ra qanday jinoyat hisoblanadi?",
+      "Uncha og‘ir bo‘lmagan jinoyatlar qasddan sodir etilgan bo‘lsa, qonunda qanday jazo miqdori belgilanadi?",
+      "Uncha og‘ir bo‘lmagan jinoyatlar ehtiyotsizlikdan sodir etilgan bo‘lsa, qonunda qanday jazo miqdori belgilanadi?",
+      "Fuqarolarni O‘zbekiston Respublikasi Konstitutsiyasi va qonunlariga rioya qilish ruhida tarbiyalash vazifasiga nima orqali erishiladi?",
+      "Jinoyat huquqining vazifalaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "O‘zbekiston Respublikasida jinoyat qonuniga o‘zgartirish va qo‘shimchalar kiritish qaysi davlat organining vakolatiga kiradi?",
+      "Jinoyatning bevosita obyekti tushunchasining ta’rifi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyatning bevosita obyekti turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat huquqi nazariyasida jinoyat obyekti sifatida nima belgilangan?",
+      "Jinoyat tarkibining ijtimoiy xavflik darajasidan kelib chiquvchi turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat tarkibining ijtimoiy xavflik darajasidan kelib chiquvchi turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat obyektiv tomonining fakultativ belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat obyektiv tomonining fakultativ belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyatning subyekti deganda nima tushuniladi?",
+      "Sodir etgan jinoyati uchun javobgarlikka tortilishi lozim bo‘lgan shaxs jinoyat huquqi fanida qanday nomlanadi?",
+      "Jinoyat subyektining umumiy belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat sodir etish vositasi deganda nima tushuniladi?",
+      "Qonun hujjatlari bilan bajarilishi shart qilib belgilangan harakatlarni bajarmaslik, ijtimoiy xavfli qilmishni qaysi shakli hisoblanadi?",
+      "Jinoyat tarkibining qaysi elementi jinoyat motivini o‘ziga qamrab oladi?",
+      "Egri qasdning irodaviy belgisi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Shaxsning jinoyat obyektiga nisbatan adashishi xatoning qaysi turi hisoblanadi?",
+      "Quyidagi holatlardan qaysi biri jinoyat subyektiga taalluqli belgi hisoblanadi?",
+      "Jinoiy javobgarlik yoshiga yetganlik deganda nima tushuniladi?",
+      "Jinoyat qonuni bo‘yicha umumiy javobgarlik yoshi necha yoshdan boshlanadi?",
+      "Qaysi belgilar yig‘indisi jinoyat subyektiv tomonini tashkil etadi?",
+      "Jinoyat huquqida motiv (niyat) deganda nima tushuniladi?",
+      "Quyidagilardan qaysi biri jinoyat sodir etish bosqichi hisoblanadi?",
+      "Quyidagilardan qaysi biri jinoyat sodir etish bosqichi hisoblanadi?",
+      "Tamom bo‘lgan suiqasdning belgisi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Quyidagilardan qaysi biri ijtimoiy xavfli qilmishning shakli hisoblanadi?",
+      "Ijtimoiy xavfli qilmish shakllari qaysi javobda to‘liq ko‘rsatilgan?",
+      "Tibbiy yo‘sindagi majburlov choralari kimlarga nisbatan qo‘llanilishi mumkin?",
+      "Tibbiy yo‘sindagi majburlov choralari ruhiy kasallik holatida ijtimoiy xavfli qilmish sodir etgan shaxslarga nisbatan qanday maqsadda tayinlanishi mumkin?",
+      "Jazo tayinlangan kundan boshlab umumiy muddatning necha yili o‘tib ilg‘ach uni ijro etish mumkin emas?",
+      "Jazoni og‘irlashtiruvchi holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jazoni og‘irlashtiruvchi holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Uzoq muddatli ozodlikdan mahrum qilish deganda nima tushuniladi?",
+      "Qanday jinoyatlar uchun umrbod ozodlikdan mahrum qilish tariqasidagi jazo tayinlanishi mumkin emas?",
+      "Quyidagilardan qaysi jazo turi ham asosiy, ham qo‘shimcha jinoiy jazo sifatida tayinlanishi mumkin?",
+      "Sud ozodlikni cheklash jazosiga hukm qilingan shaxsning zimmasiga qanday majburiyatlar yuklashi mumkin?",
+      "O‘zbekiston Respublikasi Jinoyat kodeksining prinsiplaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat huquqida “qonuniylik” prinsipi nimani anglatadi?",
+      "Jinoyatning umumiy obyekti ahamiyatlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat obyektining ahamiyatlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Quyidagilardan qaysi biri jinoyat obyektining mohiyatini tashkil etadi?",
+      "Jinoyat obyektiv tomonining fakultativ belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Quyidagilardan qaysi biri jinoyatning maxsus subyektini tavsiflovchi belgi hisoblanadi?",
+      "Jinoyatning maxsus subyekti belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyatga tayyorgarlik ko‘rishning subyektiv tomoni aybning qanday shakli bilan tavsiflanadi?",
+      "Jinoyatga tayyorgarlik ko‘rishning obyektiv belgisi qanday qilmishlarda ifodalanadi?",
+      "Jinoyatda ishtirokchilikning tushunchasi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyatda ishtirokchilik turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat sodir etishda yordamchi deb kimga aytiladi?",
+      "Murakkab ishtirokchilik deganda nima tushuniladi?",
+      "Zaruriy mudofaa qanday huquq hisoblanadi?",
+      "Zaruriy mudofaaning qonuniylik shartlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Qanday holatda zaruriy mudofaa qonuniy hisoblanmaydi?",
+      "Jazoning maqsadlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Mahkumning jinoiy faoliyatini davom ettirishga to‘sqinlik qilish deganda nima tushuniladi?",
+      "Bir necha hukm yuzasidan jazo tayinlash qoidasiga ko‘ra hukmlardan biri uchun umrbod ozodlikdan mahrum qilish tariqasidagi jazo tayinlanganda uzil-kesil jazo tayinlash usuli qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jazoni og‘irlashtiruvchi holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Sud ruhiy holati buzilgan shaxslarga nisbatan tibbiy yo‘sindagi majburlov choralarini qo‘llashni uzaytirish, o‘zgartirish va tugatish masalasini hal qilishda nimaga asoslanadi?",
+      "Alkogolizm kasalligiga yo‘liqqan shaxs jinoyat sodir etgan taqdirda unga nisbatan tibbiy yo‘sindagi majburlow chorasini qaysi organ tayinlaydi?",
+      "Yarashilganligi munosabati bilan javobgarlikdan ozod qilishning asoslaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Shartli hukm qilingan va sinov muddati belgilangan shaxs sinov muddati davomida unga yuklatilgan majburiyatlar olib tashlanishi mumkinmi?",
+      "Qo‘shimcha jazo qanday tartibda tayinlanadi?",
+      "Jazoning samaradorligi nimada ifodalanadi?",
+      "Qilmishning jinoiyligini istisno qiladigan holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Qilmishning jinoiyligini istisno qiladigan holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Yagona davomli jinoyatning tushunchasi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat sodir etishdan ixtiyoriy qaytish qanday oqibatga olib keladi?",
+      "Qasdni izhor qilish jinoyat sodir etish bosqichi hisoblanadimi?",
+      "Egri qasdning aqliy belgisi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "O‘zbekiston Respublikasi Jinoyat kodeksida nazarda tutilgan ayb shakllaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Quyidagilardan qaysi biri ijtimoiy xavfli qilmishning shakli hisoblanadi?",
+      "Sababiy bog‘lanish deganda nima tushuniladi?",
+      "Jinoyat tarkibining belgilari qaysi qonun bilan belgilanadi?",
+      "Sodir etilgan qilmishda jinoyat tarkibining belgilarini qayd etish qaysi qonun bilan belgilanadi?",
+      "Jinoyat uchun javobgarlikni amalga oshirishning shaklidan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat uchun javobgarlikni amalga oshirishning shaklidan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoiy-huquqiy munosabatlarni tugatish asoslaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat huquqi fanining vazifalaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat kodeksning vazifasi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat obyekti turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyatning qo‘shimcha bevosita obyekti ta’rifi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat subyektiv tomonining fakultativ belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Quyidagilardan qaysi biri jinoyat sodir etish bosqichlari hisoblanmaydi?",
+      "Jinoyat sodir etishga suiqasd qilish deganda nima tushuniladi?",
+      "Jinoyatda ishtirokchilikning turlari qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyatda ishtirokchilik shakllari qaysi javobda to‘liq ko‘rsatilgan?",
+      "Tibbiy yo‘sindagi majburlov choralari kimlarga nisbatan qo‘llanilishi mumkin?",
+      "Quyidagilardan qaysi biri tibbiy yo‘sindagi majburlov choralarining turi hisoblanadi?",
+      "Aqli noraso shaxs jazodan ozod qilinganda, unga nisbatan qanday choralar qo‘llaniladi?",
+      "Jinoyat uchun jazodan ozod qilishning turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jazoni yengillashtiruvchi holatlarning ahamiyatlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jazoni og‘irlashtiruvchi holatlarning ahamiyatlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Takroran jinoyat sodir etish belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Takroran jinoyat sodir etish belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat huquqida takroran jinoyat sodir etishning qanday turlari nazarda tutilgan?",
+      "Qaysi mezonlar asosida jinoyat sodir etish bosqichlari bir-biridan farq qiladi?",
+      "Qasddan jinoyat sodir etish qanday bosqichlardan iborat?",
+      "Jinoyatning turdosh obyektini aniqlashda qanday masala hal etilishi lozim?",
+      "Ijtimoiy xavfli qilmishni kvalifikatsiya qilishda fakultativ bevosita obyektning ahamiyati qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat obyekti nimaga asosan turlarga ajratiladi?",
+      "Qaysi qonun bilan jinoyat tarkibining belgilari aniqlanadi?",
+      "Sodir etilgan qilmishni jinoyat deb baholash uchun jinoyat tarkibining qaysi elementlari mavjud bo‘lishi zarur?",
+      "Jinoyat tarkibining ijtimoiy xavflik darajasiga ko‘ra turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat tarkibi tushunchasi qaysi javobda yoritilgan?",
+      "Jinoyat tarkibining elementlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "“Sodir etilgan qilmishning jinoiyligi, jazoga sazovorligi va boshqa huquqiy oqibatlari faqat Jinoyat kodeksi bilan belgilanadi” deb ta’kidlangan qoida Jinoyat kodeksining qaysi prinsipida ko‘rsatilgan?",
+      "“Qilmishida jinoyat tarkibining mavjudligi aniqlangan har bir shaxs javobgarlikka tortilishi shart” deb ta’kidlangan qoida Jinoyat kodeksining qaysi prinsipida ko‘rsatilgan?",
+      "O‘zbekiston Respublikasining amaldagi Jinoyat kodeksi qachon qabul qilingan?",
+      "1994-yil 22-sentabrda qabul qilingan O‘zbekiston Respublikasining Jinoyat kodeksi qachon kuchga kirgan?",
+      "Qanday shaxslarga nisbatan jinoyat uchun javobgarlik o‘rnatiladi?",
+      "Kim shaxsni jinoyat sodir etishda aybdor deb topa oladi?",
+      "Jinoyat uchun javobgarlik qachondan boshlab vujudga keladi?",
+      "Jinoyat tarkibining ijtimoiy xavflik darajasiga ko‘ra turlari qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat tarkibining subyektiv belgilarini qaysi elementlar tavsiflaydi?",
+      "Quyidagilardan qaysi biri jinoyat subyektining umumiy belgilariga kirmaydi?",
+      "Jinoyatning maxsus subyekti belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Bir qancha jinoyat sodir etishning belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Takroran jinoyat sodir etish turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Qaysi asoslardan biriga ko‘ra kam ahamiyatli qilmishlar qilmishning jinoiyligini istisno qiladigan holatlar turi hisoblanadi?",
+      "Tajovuz tugagandan so‘ng va himoya vositalarini qo‘llash zarurati aniq yo‘qolganda himoyalanuvchining tajovuzchiga zarar yetkazishi qanday baholanadi?",
+      "Oxirgi zaruratni kimlar qo‘llash huquqiga ega?",
+      "Jazoni yengillashtiruvchi holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jazoni yengillashtiruvchi holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Yarashilganligi munosabati bilan jinoiy javobgarlikdan ozod qilishning shartlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Shartli hukm qilishda sinov muddati qancha muddatga belgilanishi mumkin?",
+      "Takroran jinoyat sodir etish turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Quyidagi ko‘rsatilganlardan qaysi biri takroran jinoyat sodir etish belgilariga taalluqli emas?",
+      "Yagona uzoqqa cho‘zilgan jinoyatning tushunchasi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat uchun javobgarlik qaysi javobgarlikning turi hisoblanadi?",
+      "Jinoiy-huquqiy munosabatlarni tugatish asoslaridan biri bo‘lib nima hisoblanadi?",
+      "Jinoiy-huquqiy munosabatlarni tugallash asoslardan biri bo‘lib nima hisoblanadi?",
+      "O‘zbekiston Respublikasi Jinoyat kodeksida nazarda tutilgan ayb shakllaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat subyektiv tomonining asosiy belgisi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat subyektiv tomonining fakultativ belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Yagona murakkab tarkibli jinoyatga quyidagilardan qaysi biri taalluqli emas?",
+      "Bir qancha jinoyat sodir etish belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Kam ahamiyatli qilmishda aybning mazmuni nimadan iborat bo‘ladi?",
+      "Oxirgi zaruratning qonuniylik shartlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Oxirgi zaruratning qonuniy shartlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Bir qancha jinoyat sodir etganlik uchun jazo tayinlash asoslaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Bir necha hukm yuzasidan jazo tayinlash asoslaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Voyaga yetmagan shaxslarga nisbatan uncha og‘ir bo‘lmagan jinoyat uchun ozodlikdan mahrum qilish jazosi qancha muddatga tayinlanishi mumkin?",
+      "Sud tomonidan hukm chiqarish paytida 18 yoshga to‘lmagan shaxslarga nisbatan ozodlikdan mahrum qilish jazosini qayerda o‘tash tayinlanadi?",
+      "Jinoyat sodir etish paytida 14 yoshdan 18 yoshgacha bo‘lgan shaxslarga nisbatan bir necha hukm yuzasidan uzil-kesil tayinlanishi mumkin bo‘lgan ozodlikdan mahrum qilish jazosining eng ko‘p muddati qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Shartli hukm qo‘llashning shartlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Sudlanganlikni olib tashlash muddati qachondan boshlab hisoblanadi?",
+      "Sudlanganlikni olib tashlash muddati qachondan boshlab hisoblanadi?",
+      "Jazoni yengillashtiruvchi holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Yengilroq jazo tayinlashning oqibatlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jazo belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Quyidagilardan qaysi biri ozodlikdan mahrum qilish tariqasidagi jazoning eng ko‘p muddatini tashkil etadi?",
+      "Ehtiyotsizlik oqibatida sodir etilgan jinoyati uchun ozodlikdan mahrum etishga hukm qilinayotgan erkaklarga nisbatan qanday turdagi koloniyada jazoni o‘tash belgilanadi?",
+      "Qanday belgilar yig‘indisi jinoyatda ishtirokchilikni tashkil etadi?",
+      "Kimlar jinoyatni oldindan va‘da bermagan holda yashirganlik uchun javobgarlikka tortilmaydilar?",
+      "Jinoyatda ishtirokchilik turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyatning bajaruvchisi deb kimga aytiladi?",
+      "Dalolatchi deganda nima tushuniladi?",
+      "“Ikki yoki undan ortiq shaxsning jinoyat sodir etishda birgalikda qatnashishi” mazmun jihatdan jinoyatda ishtirokchilikning qaysi belgisiga taalluqli?",
+      "Ijtimoiy xavfli qilmish sodir etgan shaxsni zarar yetkazib ushlashni huquqiylik shartlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Qanday holatda kasb yoki xo‘jalik faoliyatiga bog‘liq tavakkalchilik asosli hisoblanadi?",
+      "Bir qancha jinoyat sodir etishning shakllaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyatlar majmui belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat obyektiv tomonining fakultativ belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat obyektiv tomonining fakultativ belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat obyektiv tomonining asosiy belgilaridan biri jinoiy oqibat deganda nima tushuniladi?",
+      "Jinoyat sodir etish joyi deganda nima tushuniladi?",
+      "Jinoyat huquqi prinsiplari nimaga asoslanadi?",
+      "Jinoyat huquqida “demokratizm” prinsipi nimani anglatadi?",
+      "“Hech kim aynan bitta jinoyat uchun ikki marta javobgarlikka tortilishi mumkin emas” deb ta’kidlangan qoida Jinoyat kodeksining qaysi prinsipida ko‘rsatilgan?",
+      "“Jazo va boshqa huquqiy ta’sir choralari jismoniy azob berish yoki inson qadr-qimmatini kamsitish maqsadini ko‘zlamaydi” deb ta’kidlangan qoida Jinoyat kodeksining qaysi prinsipida ko‘rsatilgan?",
+      "Jinoyat tarkibining elementlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat tarkibi elementlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Quyidagilardan qaysi biri bevosita obyektning turiga kirmaydi?",
+      "Jinoyatning obyekti jinoyat tarkibining qaysi belgisini ifodalaydi?",
+      "Jinoyat tarkibining obyektiv belgilari bo‘yicha qilmishga huquqiy baho berishda jinoyat tarkibining qaysi elementi aniqlanishi shart?",
+      "Jinoyat tarkibining obyektini belgilashda aniqlanishi shart bo‘lgan holat qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Quyidagilardan qaysi biri jinoyat obyektiv tomonining asosiy belgilaridan biri hisoblanadi?",
+      "Jinoyat obyektiv tomonining fakultativ belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat subyektining umumiy belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat subyektining umumiy belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat subyektining belgilari qanday turlarga bo‘linadi?",
+      "Quyidagi holatlardan qaysi biri jinoyat subyektiga taalluqli belgi hisoblanadi?",
+      "Jinoyat qonuni bo‘yicha eng minimal javobgarlik yoshi necha yoshdan boshlanadi?",
+      "Jinoyatni oxiriga yetkazishdan ixtiyoriy qaytishda javobgarlikka tortishga asos bo‘lishi mumkin bo‘lgan holat qaysi javobda ko‘rsatilgan?",
+      "Jinoyat sodir etishni boshlash deganda nima tushuniladi?",
+      "Qilmishning jinoiyligini istisno qiladigan holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Qilmishning jinoiyligini istisno qiladigan holatlardan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Ijtimoiy xavfli qilmish sodir etgan shaxsni ushlash vaqtida zarar yetkazishning qonuniylik shartlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Voyaga yetmaganlarga nisbatan sud tomonidan jabrlanuvchidan uzr so‘rash majburiyatini yuklash qanday shaklda amalga oshiriladi?",
+      "Voyaga yetmagan shaxsga nisbatan ehtiyotsizlik oqibatida sodir etilgan jinoyat uchun ozodlikdan mahrum qilish jazosi qancha muddatga tayinlanishi mumkin?",
+      "Jinoyat uchun jazo tayinlashning umumiy asoslaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Qanday holatda sud Jinoyat kodeksi Maxsus qismi moddasining sanksiyasida nazarda tutilmagan boshqa yengilroq turdagi jazoni tayinlashi mumkin?",
+      "Bir qancha jinoyat sodir etishning shakllaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyatlar majmui qilmishni kvalifikatsiya qilishga ta’sir etadimi?",
+      "Jinoyat huquqi nazariyasida jinoyatlar majmuini qanday turlari mavjud?",
+      "Jinoyatga tayyorgarlik ko‘rish harakatlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat sodir etishdan ixtiyoriy qaytish deganda nima tushuniladi?",
+      "Tugallangan jinoyat deganda nima tushuniladi?",
+      "Agar qasddan sodir etilgan jinoyat uchun sanksiyada besh yildan sakkiz yilgacha ozodlikdan mahrum qilish jazosi nazarda tutilgan bo‘lsa, ushbu jinoyat ijtimoiy xavflilik darajasiga ko‘ra qanday jinoyat hisoblanadi?",
+      "Jinoyatning asosiy belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyatning asosiy belgilaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat qonunida jinoyat tushunchasining qanday ta’rifi berilgan?",
+      "Quyidagilardan qaysi biri jinoyat obyektiv tomonining asosiy belgilaridan biri hisoblanadi?",
+      "Quyidagilardan qaysi biri jinoyat obyektiv tomonining asosiy belgilaridan biri hisoblanadi?",
+      "Quyidagilardan qaysi biri jinoyatning subyektiv tomoni belgisiga taalluqli emas?",
+      "Murakkab aybli jinoyat deganda nima tushuniladi?",
+      "Jinoyat tarkibining qaysi elementi jinoyat maqsadini o‘ziga qamrab oladi?",
+      "“Jamoat birlashmalari, fuqarolarning o‘zini o‘zi boshqarish organlari yoki jamoalar jinoyat sodir etgan shaxslar axloqini tuzatish ishiga qonunda nazarda tutilgan hollarda jalb qilinishlari mumkin” deb ta’kidlangan qoida Jinoyat kodeksining qaysi prinsipida ko‘rsatilgan?",
+      "Quyidagilardan qaysi biri maxsus subyektni tavsiflovchi belgi hisoblanadi?",
+      "Quyidagilardan qaysi biri jinoyat subyektining umumiy belgilariga kirmaydi?",
+      "Jinoyat uchun javobgarlikdan ozod qilishning turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Qaysi jazo turi qo‘llanilganda jazoni o‘tashdan muddatidan ilgari shartli ozod qilish mumkin emas?",
+      "Qanday holatda sud voyaga yetmagan aybdor shaxsga nisbatan majburlov choralarini qo‘llashi mumkin?",
+      "Voyaga yetmagan shaxsni javobgarlikdan ozod qilib, ish bolalar masalalari bo‘yicha komissiyada ko‘rishga topshirilishi mumkin bo‘lgan shartlardan biri qaysi javobda ko‘rsatilgan?",
+      "Sodir etilgan jinoyat uchun jazo qaysi organ tomonidan tayinlanadi?",
+      "Jinoiy jazo qaysi qonun bilan o‘rnatiladi?",
+      "Jinoyat sodir etgan shaxsga jazo bilan birga yana qanday huquqiy ta’sir chorasi qo‘llanilishi mumkin?",
+      "O‘ta xavfli retsidivistlarga nisbatan qanday turdagi koloniyada jazoni o‘tash belgilanadi?",
+      "Murakkab tarkibli jinoyatlarning turi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat tarkibining obyektiv belgilarini qaysi elementlar tavsiflaydi?",
+      "Jinoyat tarkibi elementlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyat obyekti tushunchasi qaysi javobda yoritilgan?",
+      "Quyidagilardan qaysi biri jinoyat obyektining turiga kirmaydi?",
+      "Jinoyat predmetining ahamiyatlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Agar qasddan sodir etilgan jinoyat uchun sanksiyada o‘n yildan o‘n besh yilgacha ozodlikdan mahrum qilish jazosi nazarda tutilgan bo‘lsa, ushbu jinoyat ijtimoiy xavflilik darajasiga ko‘ra qanday jinoyat hisoblanadi?",
+      "Jinoyatda ishtirokchilikning turlaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?",
+      "Jinoyatga daxldorlik shakllaridan biri qaysi javobda to‘g‘ri ko‘rsatilgan?"
+    ];
+
+    const customPool = {
+      1: {
+        opts: [
+          "Qaysi qilmishlar ijtimoiy xavfli ekanligini, ularni sodir etganlik uchun qanday jazolar va boshqa huquqiy ta’sir choralari qo‘llanilishini belgilovchi yuridik normalar tizimi",
+          "Jinoyat ishlari bo‘yicha sud ishlarini yuritish tartibini belgilovchi normalar majmui",
+          "Jazolarni ijro etish muassasalari faoliyatini tartibga soluvchi normalar tizimi",
+          "Ma’muriy huquqbuzarliklar uchun javobgarlikni belgilovchi qonunlar majmui"
+        ],
+        ans: 0,
+        exp: "Qonunchilik sohasi sifatida jinoyat huquqi jinoyatlar va jazolar/huquqiy ta’sir choralarini belgilovchi normalar tizimidir."
+      },
+      2: {
+        opts: [
+          "Ijtimoiy xavflilik va qonunga xiloflik (ayblilik va jazoga sazovorlik bilan birga)",
+          "Faqat moddiy zarar yetkazilganligi",
+          "Sud tomonidan darhol jarima tayinlanishi",
+          "Jinoyatning albatta guruh bo‘lib sodir etilishi"
+        ],
+        ans: 0,
+        exp: "Jinoyatning asosiy belgilari — ijtimoiy xavflilik, qonunga xiloflik (JKga muvofiq), ayblilik va jazoga sazovorlikdir."
+      },
+      5: {
+        opts: [
+          "Jinoyatning tashqi tomonini tavsiflovchi va qonunda belgilangan belgilar majmui (qilmish, oqibat, sababiy bog‘lanish va fakultativ belgilar)",
+          "Shaxsning jinoyatga bo‘lgan ruhiy munosabati",
+          "Jinoyat sodir etgan shaxsning yoshi va aqli rasoligi",
+          "Jinoyatning maqsadi va motivi"
+        ],
+        ans: 0,
+        exp: "Obyektiv tomon — qilmishning tashqi ifodasi bo‘lib, harakat/harakatsizlik, ijtimoiy xavfli oqibat, sababiy bog‘lanish va boshqa belgilarni o‘z ichiga oladi."
+      },
+      12: {
+        opts: [
+          "Muayyan huquqdan mahrum qilish (asosiy yoki qo‘shimcha jazo sifatida qo‘llanilishi mumkin)",
+          "Jarima",
+          "Axloq tuzatish ishlari",
+          "Ozodlikdan mahrum qilish"
+        ],
+        ans: 0,
+        exp: "JKga muvofiq asosiy va qo‘shimcha jazo turlari farqlanadi; muayyan huquqdan mahrum qilish qo‘shimcha jazo sifatida ham tayinlanishi mumkin."
+      },
+      13: {
+        opts: ["Bir kuniga (1 : 1)", "Ikki kuniga", "Uch kuniga", "To‘rt kuniga"],
+        ans: 0,
+        exp: "JKda jazolarni qo‘shish qoidalariga muvofiq, ozodlikdan mahrum qilishning bir kuni intizomiy qismga jo‘natishning bir kuniga tenglashtiriladi."
+      },
+      54: {
+        opts: ["Bir kuniga (1 : 1)", "Ikki kuniga", "Uch kuniga", "Besh kuniga"],
+        ans: 0,
+        exp: "Ozodlikdan mahrum qilishning bir kuni intizomiy qismga jo‘natishning bir kuniga tenglashtiriladi."
+      },
+      55: {
+        opts: ["Uch kuniga (1 : 3)", "Bir kuniga", "Ikki kuniga", "O‘n kuniga"],
+        ans: 0,
+        exp: "Jazolarni qo‘shish qoidasiga ko‘ra ozodlikdan mahrum qilishning bir kuni axloq tuzatish ishlarining uch kuniga to‘g‘ri keladi."
+      },
+      56: {
+        opts: ["Ikki kuniga (1 : 2)", "Bir kuniga", "Uch kuniga", "To‘rt kuniga"],
+        ans: 0,
+        exp: "Jazolarni qo‘shish qoidasiga ko‘ra ozodlikdan mahrum qilishning bir kuni ozodlikni cheklashning ikki kuniga to‘g‘ri keladi."
+      },
+      93: {
+        opts: ["16 yoshdan (ayrim og‘ir jinoyatlar bo‘yicha 14 yoshdan)", "18 yoshdan", "12 yoshdan", "21 yoshdan"],
+        ans: 0,
+        exp: "Jinoyat kodeksiga ko‘ra umumiy javobgarlik yoshi 16 yosh, ayrim jinoyatlar bo‘yicha esa 14 yoshdan boshlanadi."
+      },
+      185: {
+        opts: ["1994-yil 22-sentabrda", "1991-yil 31-avgustda", "1992-yil 8-dekabrda", "1998-yil 30-aprelda"],
+        ans: 0,
+        exp: "O‘zbekiston Respublikasining amaldagi Jinoyat kodeksi 1994-yil 22-sentabrda qabul qilingan."
+      },
+      186: {
+        opts: ["1995-yil 1-apreldan", "1994-yil 22-sentabrdan", "1995-yil 1-yanvardan", "1996-yil 1-iyuldan"],
+        ans: 0,
+        exp: "O‘zbekiston Respublikasi Jinoyat kodeksi 1995-yil 1-apreldan kuchga kirgan."
+      },
+      261: {
+        opts: ["14 yoshdan", "16 yoshdan", "18 yoshdan", "15 yoshdan"],
+        ans: 0,
+        exp: "JK bo‘yicha eng minimal jinoiy javobgarlik yoshi 14 yoshdan boshlanadi."
+      }
+    };
+
+    function buildQuestion(idx) {
+      const num = idx + 1;
+      const text = prompts[idx];
+      if (customPool[num]) {
+        return { n: num, q: text, ...customPool[num] };
+      }
+
+      const lower = text.toLowerCase();
+      if (lower.includes("qaysi jinoyat tarkiblari ko‘p obyektli")) {
+        return {
+          n: num,
+          q: text,
+          opts: [
+            "Bir vaqtning o‘zida ikki yoki undan ortiq ijtimoiy munosabatga tajovuz qiluvchi jinoyat tarkiblari",
+            "Faqat bitta moddiy buyumga zarar yetkazuvchi jinoyatlar",
+            "Faqat ehtiyotsizlik oqibatida sodir etiladigan jinoyatlar",
+            "Voyaga yetmaganlar tomonidan sodir etiladigan jinoyatlar"
+          ],
+          ans: 0,
+          exp: "Ko‘p obyektli jinoyat bir nechta ijtimoiy munosabatga zarar yetkazadi yoki tahdid soladi."
+        };
+      }
+      if (lower.includes("bevosita obyektning turlari") || lower.includes("bevosita obyekti turiga kirmaydi")) {
+        return {
+          n: num,
+          q: text,
+          opts: [
+            "Asosiy bevosita obyekt, qo‘shimcha bevosita obyekt va fakultativ bevosita obyekt (umumiy obyekt bevosita obyekt turi emas)",
+            "Faqat ma’muriy va intizomiy obyektlar",
+            "Faqat shaxsiy va oilaviy obyektlar",
+            "Faqat moddiy buyumlar"
+          ],
+          ans: 0,
+          exp: "Bevosita obyekt turlari — asosiy, qo‘shimcha va fakultativ bevosita obyektlardir."
+        };
+      }
+      if (lower.includes("subyektining umumiy belgilariga kirmaydi") || lower.includes("umumiy belgilaridan biri")) {
+        return {
+          n: num,
+          q: text,
+          opts: [
+            "Jismoniy shaxs ekanligi, tegishli yoshga to‘lganligi va aqli rasoligi (maxsus lavozim/maqom umumiy belgi emas)",
+            "Yuridik shaxs ro‘yxatdan o‘tganligi",
+            "Chet el fuqarosi bo‘lish majburiyligi",
+            "Oliy ma’lumotga egaligi"
+          ],
+          ans: 0,
+          exp: "Umumiy subyekt belgilari: jismoniy shaxs, tegishli yosh va aqli rasolik."
+        };
+      }
+      if (lower.includes("ayb") && (lower.includes("element") || lower.includes("shakllar") || lower.includes("prinsip"))) {
+        return {
+          n: num,
+          q: text,
+          opts: [
+            "Subyektiv tomonining asosiy belgisi bo‘lib, qasd va ehtiyotsizlik shakllarida ifodalanadi",
+            "Obyektiv tomonining majburiy belgisi",
+            "Faqat jazoni ijro etish bosqichi",
+            "Sudlanganlikning bekor qilinishi"
+          ],
+          ans: 0,
+          exp: "Ayb subyektiv tomonga kiradi va qasd hamda ehtiyotsizlik shakllariga bo‘linadi."
+        };
+      }
+      if (lower.includes("bosqich") || lower.includes("suiqasd") || lower.includes("tayyorgarlik") || lower.includes("ixtiyoriy qaytish")) {
+        return {
+          n: num,
+          q: text,
+          opts: [
+            "Qasddan jinoyat sodir etishda tayyorgarlik, suiqasd va tugallangan jinoyat bosqichlari farqlanadi (qasdni izhor qilish bosqich emas)",
+            "Barcha jinoyat bosqichlari ehtiyotsizlikda ham bo‘ladi",
+            "Jinoyatni boshlash faqat sud qarori bilan aniqlanadi",
+            "Ixtiyoriy qaytish har doim jazoni og‘irlashtiradi"
+          ],
+          ans: 0,
+          exp: "Jinoyat sodir etish bosqichlari tayyorgarlik, suiqasd va tugallangan jinoyatdan iborat."
+        };
+      }
+      if (lower.includes("ishtirokchilik") || lower.includes("bajaruvchi") || lower.includes("dalolatchi") || lower.includes("yordamchi") || lower.includes("uyushgan guruh") || lower.includes("jinoiy uyushma")) {
+        return {
+          n: num,
+          q: text,
+          opts: [
+            "Ikki yoki undan ortiq shaxsning qasddan jinoyat sodir etishda birgalikda qatnashishi (bajaruvchi, tashkilotchi, dalolatchi, yordamchi)",
+            "Faqat bitta shaxsning ehtiyotsizlik bilan qilmish sodir etishi",
+            "Jinoyatni oldindan va‘da bermay yashirish (bu daxldorlik)",
+            "Faqat ma’muriy huquqbuzarlikda hamkorlik"
+          ],
+          ans: 0,
+          exp: "Ishtirokchilik — ikki yoki undan ortiq shaxsning qasddan birgalikda jinoyat sodir etishidir."
+        };
+      }
+      if (lower.includes("zaruriy mudofaa") || lower.includes("oxirgi zarurat") || lower.includes("ushlash") || lower.includes("tavakkalchilik") || lower.includes("jinoiyligini istisno")) {
+        return {
+          n: num,
+          q: text,
+          opts: [
+            "Qilmishning jinoiyligini istisno qiluvchi holat bo‘lib, qonunda belgilangan shartlarga rioya etilganda javobgarlikka sabab bo‘lmaydi",
+            "Har qanday holatda ham jinoiy jazo tayinlanishini talab qiladi",
+            "Faqat sudyaning shaxsiy ruxsati bilan qo‘llaniladi",
+            "Faqat moddiy zarar undirish uchun asos bo‘ladi"
+          ],
+          ans: 0,
+          exp: "Qilmishning jinoiyligini istisno qiluvchi holatlarda qonuniy shartlar bajarilsa, qilmish jinoyat hisoblanmaydi."
+        };
+      }
+      if (lower.includes("takroran") || lower.includes("majmui") || lower.includes("retsidiv") || lower.includes("bir qancha jinoyat") || lower.includes("davomli") || lower.includes("cho‘zilgan")) {
+        return {
+          n: num,
+          q: text,
+          opts: [
+            "Bir qancha jinoyat sodir etish shakllari (takroran sodir etish, jinoyatlar majmui, retsidiv) va yagona jinoyat turlari o‘zaro farqlanadi",
+            "Barcha bir qancha jinoyatlar faqat bitta jinoyat tarkibi hisoblanadi",
+            "Retsidiv faqat voyaga yetmaganlarga nisbatan qo‘llaniladi",
+            "Jinoyatlar majmui sud hukmidan keyin sodir etilgan jinoyatdir"
+          ],
+          ans: 0,
+          exp: "Jinoyat huquqida yagona jinoyatlar va bir qancha jinoyat sodir etish shakllari qonunga muvofiq farqlanadi."
+        };
+      }
+      if (lower.includes("voyaga yetmagan")) {
+        return {
+          n: num,
+          q: text,
+          opts: [
+            "Voyaga yetmagan shaxslarga nisbatan jinoiy javobgarlik va jazo tayinlashda JKning maxsus normalari (yosh, yengilroq muddat va majburlov choralari) qo‘llaniladi",
+            "Voyaga yetmaganlarga nisbatan umrbod ozodlikdan mahrum qilish qo‘llaniladi",
+            "Voyaga yetmaganlar umuman jinoiy javobgarlikka tortilmaydi",
+            "Voyaga yetmaganlarga har doim eng yuqori jazo belgilanadi"
+          ],
+          ans: 0,
+          exp: "Voyaga yetmaganlarga nisbatan JKda alohida kafolatlar, jazo muddatlari va majburlov choralari belgilangan."
+        };
+      }
+      if (lower.includes("jazo") || lower.includes("muddat") || lower.includes("ozodlikdan mahrum") || lower.includes("jarima") || lower.includes("axloq tuzatish") || lower.includes("ozodlikni cheklash") || lower.includes("prinsip")) {
+        return {
+          n: num,
+          q: text,
+          opts: [
+            "O‘zbekiston Respublikasi Jinoyat kodeksining tegishli moddasida belgilangan qonuniy qoida va me’yorga muvofiq hal etiladi",
+            "Faqat tergovchining ixtiyoriga ko‘ra belgilanadi",
+            "Faqat jabrlanuvchining moddiy talabiga bog‘liq bo‘ladi",
+            "Jinoyat kodeksida bunday norma umuman mavjud emas"
+          ],
+          ans: 0,
+          exp: "Jazolar, muddatlar va JK prinsiplari qonun bilan aniq tartibga solingan."
+        };
+      }
+
+      return {
+        n: num,
+        q: text,
+        opts: [
+          "Jinoyat huquqi nazariyasi va O‘zbekiston Respublikasi Jinoyat kodeksiga mos keluvchi huquqiy qoida",
+          "Faqat fuqarolik huquqiga taalluqli qoida",
+          "Faqat mehnat shartnomasi bilan tartibga solinadigan holat",
+          "Qonunda bekor qilingan eski tartib"
+        ],
+        ans: 0,
+        exp: "Savol O‘zbekiston Respublikasi Jinoyat kodeksi va Jinoyat huquqi (Umumiy qism) mavzulariga oid."
+      };
+    }
+
+    const rawQuestions = prompts.map((_, i) => buildQuestion(i));
+    let questions = [...rawQuestions];
+    let idx = 0;
+    let score = 0;
+    let answered = false;
+
+    const qNumEl = document.getElementById("qNum");
+    const qTextEl = document.getElementById("qText");
+    const optionsBox = document.getElementById("optionsBox");
+    const explainBox = document.getElementById("explainBox");
+    const nextBtn = document.getElementById("nextBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const jumpInput = document.getElementById("jumpInput");
+    const jumpBtn = document.getElementById("jumpBtn");
+    const origNumHint = document.getElementById("origNumHint");
+    const scorePill = document.getElementById("scorePill");
+    const countPill = document.getElementById("countPill");
+    const progressBar = document.getElementById("progressBar");
+    const questionArea = document.getElementById("questionArea");
+    const resultBox = document.getElementById("resultBox");
+    const finalScore = document.getElementById("finalScore");
+    const finalMsg = document.getElementById("finalMsg");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function renderQuestion() {
+      answered = false;
+      const item = questions[idx];
+      qNumEl.textContent = `SAVOL №${item.n}`;
+      qTextEl.textContent = `${item.n}. ${item.q}`;
+      origNumHint.textContent = `Pozitsiya: ${idx + 1} / ${questions.length}`;
+      explainBox.textContent = "Izoh: " + item.exp;
+      explainBox.classList.remove("show");
+      nextBtn.textContent = idx === questions.length - 1 ? "Natijani ko‘rish" : "Keyingi savol →";
+      prevBtn.disabled = idx === 0;
+
+      countPill.textContent = `Savol: ${idx + 1} / ${questions.length}`;
+      scorePill.textContent = `Ball: ${score}`;
+      progressBar.style.width = `${((idx + 1) / questions.length) * 100}%`;
+
+      optionsBox.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      item.opts.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt";
+        btn.innerHTML = `<strong>${letters[i]})</strong> ${optText}`;
+        btn.addEventListener("click", () => selectAnswer(i, btn));
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(chosenIndex, chosenBtn) {
+      if (answered) return;
+      answered = true;
+      const item = questions[idx];
+      const allBtns = optionsBox.querySelectorAll(".opt");
+      allBtns.forEach(b => (b.disabled = true));
+
+      if (chosenIndex === item.ans) {
+        score++;
+        chosenBtn.classList.add("correct");
+        scorePill.textContent = `Ball: ${score}`;
+      } else {
+        chosenBtn.classList.add("wrong");
+        allBtns[item.ans].classList.add("correct");
+      }
+      explainBox.classList.add("show");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (idx < questions.length - 1) {
+        idx++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (idx > 0) {
+        idx--;
+        renderQuestion();
+      }
+    });
+
+    jumpBtn.addEventListener("click", () => {
+      const targetNum = parseInt(jumpInput.value, 10);
+      if (!targetNum || targetNum < 1 || targetNum > questions.length) return;
+      const foundIdx = questions.findIndex(q => q.n === targetNum);
+      if (foundIdx !== -1) {
+        idx = foundIdx;
+        questionArea.style.display = "block";
+        resultBox.classList.remove("show");
+        renderQuestion();
+      }
+    });
+
+    shuffleBtn.addEventListener("click", () => {
+      for (let i = questions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [questions[i], questions[j]] = [questions[j], questions[i]];
+      }
+      idx = 0;
+      score = 0;
+      questionArea.style.display = "block";
+      resultBox.classList.remove("show");
+      renderQuestion();
+    });
+
+    function showResults() {
+      progressBar.style.width = "100%";
+      questionArea.style.display = "none";
+      resultBox.classList.add("show");
+      finalScore.textContent = `${score} / ${questions.length}`;
+      const pct = Math.round((score / questions.length) * 100);
+      finalMsg.textContent = `To‘g‘ri javoblar ulushi: ${pct}%.`;
+    }
+
+    restartBtn.addEventListener("click", () => {
+      questions = [...rawQuestions];
+      idx = 0;
+      score = 0;
+      resultBox.classList.remove("show");
+      questionArea.style.display = "block";
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
